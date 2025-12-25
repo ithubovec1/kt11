@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КТ №2. WebStorage с использованием HTML-таблицы</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>WebStorage с использованием HTML-таблицы</h1>
+    
+    <div class="controls">
+        <div>
+            <input type="text" id="keyInput" placeholder="Ключ">
+            <input type="text" id="valueInput" placeholder="Значение">
+            <button onclick="saveItem()">Добавить запись</button>
+        </div>
+        <div>
+            <button onclick="clearStorage()">Очистить хранилище</button>
+            <select id="storageType" onchange="getStorage()">
+                <option value="localStorage">localStorage</option>
+                <option value="sessionStorage">sessionStorage</option>
+            </select>
+        </div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Ключ</th>
+                <th>Значение</th>
+                <th>Удалить</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <script>
+        let currentStorage = localStorage;
+        
+        function updateTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            
+            const keys = Object.keys(currentStorage);
+            
+            if (keys.length === 0) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 3;
+                cell.className = 'empty-message';
+                cell.textContent = 'Хранилище пусто';
+                row.appendChild(cell);
+                tableBody.appendChild(row);
+                return;
+            }
+            
+            keys.forEach(key => {
+                if (key === 'length' || key.startsWith('_')) return;
+                
+                const value = currentStorage.getItem(key);
+                
+                const row = document.createElement('tr');
+                
+                const keyCell = document.createElement('td');
+                keyCell.textContent = key;
+                row.appendChild(keyCell);
+                
+                const valueCell = document.createElement('td');
+                valueCell.textContent = value;
+                row.appendChild(valueCell);
+                
+                const deleteCell = document.createElement('td');
+                const deleteSpan = document.createElement('span');
+                deleteSpan.className = 'delete-btn';
+                deleteSpan.textContent = 'X';
+                deleteSpan.onclick = function() {
+                    deleteItem(key);
+                };
+                deleteCell.appendChild(deleteSpan);
+                row.appendChild(deleteCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function getStorage() {
+            const storageType = document.getElementById('storageType').value;
+            currentStorage = storageType === 'localStorage' ? localStorage : sessionStorage;
+            updateTable();
+        }
+        
+        function saveItem() {
+            const keyInput = document.getElementById('keyInput');
+            const valueInput = document.getElementById('valueInput');
+            
+            const key = keyInput.value.trim();
+            const value = valueInput.value.trim();
+            
+            if (key && value) {
+                currentStorage.setItem(key, value);
+                keyInput.value = '';
+                valueInput.value = '';
+                updateTable();
+            } else {
+                alert('Пожалуйста, заполните оба поля');
+            }
+        }
+        
+        function deleteItem(key) {
+            currentStorage.removeItem(key);
+            updateTable();
+        }
+        
+        function clearStorage() {
+            if (confirm('Вы уверены, что хотите полностью очистить хранилище?')) {
+                currentStorage.clear();
+                updateTable();
+            }
+        }
+        
+        window.onload = updateTable;
+    </script>
+</body>
+</html>
